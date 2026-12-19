@@ -46,7 +46,7 @@ public final class Segments {
             return 0;
         }
         int[] count = new int[1];
-        component.visit((style, text) -> {
+        component.visitWithoutResult((style, text) -> {
             if (!text.isBlank() && GLYPHS.matcher(text).replaceAll("").isBlank()) {
                 count[0]++;
             }
@@ -60,7 +60,7 @@ public final class Segments {
         if (component == null) {
             return segments;
         }
-        component.visit((style, text) -> {
+        component.visitWithoutResult((style, text) -> {
             String readable = GLYPHS.matcher(text).replaceAll("");
             boolean spacer = readable.isBlank() && readable.length() != text.length();
             if (!readable.isEmpty() && !spacer) {

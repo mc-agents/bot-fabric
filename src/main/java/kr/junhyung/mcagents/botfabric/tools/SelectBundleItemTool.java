@@ -1,13 +1,14 @@
 package kr.junhyung.mcagents.botfabric.tools;
 
 import com.google.gson.JsonObject;
-import kr.junhyung.mcagents.botfabric.mixin.AbstractContainerScreenInvoker;
 import kr.junhyung.mcagents.botfabric.mixin.BundleMouseActionsInvoker;
+import kr.junhyung.mcagents.botfabric.mixin.SlotWidgetAccessor;
 import kr.junhyung.mcagents.botfabric.tool.ActionTool;
 import kr.junhyung.mcagents.botfabric.tool.Args;
 import kr.junhyung.mcagents.botfabric.tool.ToolException;
 import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.ItemSlotMouseAction;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -91,10 +92,10 @@ public final class SelectBundleItemTool extends ActionTool {
         if (target.getItem().isEmpty()) {
             throw ToolException.refused("NOT_A_BUNDLE", "slot " + target.index + " is empty");
         }
-        for (ItemSlotMouseAction action : ((AbstractContainerScreenInvoker) screen).mcagents$itemSlotMouseActions()) {
-            if (action instanceof BundleMouseActions bundle && bundle.matches(target)) {
-                return bundle;
-            }
+        SlotWidget widget = Windows.widget(screen, target);
+        ItemSlotMouseAction action = widget == null ? null : ((SlotWidgetAccessor) widget).mcagents$itemSlotMouseAction();
+        if (action instanceof BundleMouseActions bundle && bundle.matches(target)) {
+            return bundle;
         }
         throw ToolException.refused("NOT_A_BUNDLE", "slot " + target.index + " holds "
                 + Items.name(target.getItem()) + ", which is not a bundle this window lets a scroll choose from");

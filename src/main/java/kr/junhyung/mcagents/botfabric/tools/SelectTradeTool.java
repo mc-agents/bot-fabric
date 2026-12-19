@@ -50,9 +50,7 @@ public final class SelectTradeTool extends ReadTool {
         }
 
         int index = pick(offers, query);
-        MerchantScreenInvoker button = (MerchantScreenInvoker) screen;
-        button.mcagents$setShopItem(index);
-        button.mcagents$postButtonClick();
+        ((MerchantScreenInvoker) screen).mcagents$selectTrade(index);
 
         JsonObject data = new JsonObject();
         data.add("trade", Trades.describe(offers.get(index), index + 1));

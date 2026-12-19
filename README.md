@@ -190,7 +190,7 @@ A screenshot reports its own dimensions rather than making the server parse a PN
 
 ## Building and running
 
-Java 25. One Minecraft version, 26.3.
+Java 25. One Minecraft version, 26.4.
 
 ```sh
 ./gradlew build
@@ -199,11 +199,11 @@ Java 25. One Minecraft version, 26.3.
 The version lives in five lines of `gradle.properties`, and nothing else names it:
 
 ```properties
-minecraft_version=26.3
-loader_version=0.19.5
-fabric_api_version=0.163.0+26.3
+minecraft_version=26.4
+loader_version=0.20.1
+fabric_api_version=0.169.4+26.4
 java_version=25
-mc_compat=~26.3
+mc_compat=~26.4
 ```
 
 Loom's own version is build tooling rather than a game dependency, so it sits in the root
@@ -215,7 +215,7 @@ Loom's own version is build tooling rather than a game dependency, so it sits in
 llvmpipe is the environment it is developed and checked in.
 
 ```sh
-docker compose -f dev/compose.yml up -d                    # Paper 26.3 on :25578
+docker compose -f dev/compose.yml up -d                    # Paper 26.4 on :25578
 python3 dev/rpc-harness.py dev/headless.txt --port 8766    # stand-in for mcp-server
 docker build --platform linux/amd64 -f dev/Dockerfile.headless -t bot-fabric-headless dev
 docker run --rm --platform linux/amd64 \
@@ -239,11 +239,11 @@ script format.
 
 ```sh
 ./gradlew build
-mkdir -p dist && cp build/libs/botfabric-*+26.3.jar dist/
+mkdir -p dist && cp build/libs/botfabric-*+26.4.jar dist/
 docker build --platform linux/amd64 \
-    --build-arg MINECRAFT_VERSION=26.3 \
-    --build-arg LOADER_VERSION=0.19.5 \
-    --build-arg FABRIC_API_VERSION=0.163.0+26.3 \
+    --build-arg MINECRAFT_VERSION=26.4 \
+    --build-arg LOADER_VERSION=0.20.1 \
+    --build-arg FABRIC_API_VERSION=0.169.4+26.4 \
     -t bot-fabric:dev .
 docker run --rm -v bot-fabric-mc:/mc -e MCP_SERVER_HOST=... bot-fabric:dev
 ```
@@ -319,7 +319,7 @@ For a server that stays in online mode. One account is one player, so this is on
 by hand, never a scaled service. Log in once, with a browser to hand:
 
 ```sh
-docker run --rm -i bot-fabric:local-mc26.3 login > refresh-token
+docker run --rm -i bot-fabric:local-mc26.4 login > refresh-token
 ```
 
 The link to open and, at the end, the account's Minecraft name go to stderr; only the refresh token

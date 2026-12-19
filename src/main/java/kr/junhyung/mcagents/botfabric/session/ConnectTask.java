@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.network.QueryProperties;
 
 public final class ConnectTask implements Task {
     /** Slack past the join's own deadline, for the server's half of the login and a clock or two apart. */
@@ -76,7 +77,7 @@ public final class ConnectTask implements Task {
     */
     private void dial() {
         Minecraft minecraft = Mc.client();
-        ServerAddress target = new ServerAddress(host, port);
+        ServerAddress target = new ServerAddress(host, port, QueryProperties.EMPTY);
         ServerData data = new ServerData(joinedAs + "@" + host, host + ":" + port, ServerData.Type.OTHER);
         /*
         Without this the client asks. A server that requires its pack puts up "Proceed / Disconnect"

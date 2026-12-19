@@ -180,7 +180,7 @@ public final class HoverSlotTool implements Tool {
                 hidden = "empty";
             } else if (!hovered) {
                 hidden = "inactive";
-            } else if (!carried.isEmpty() && !Windows.tooltipWithCursor(screen, stack)) {
+            } else if (!carried.isEmpty() && !Windows.tooltipWithCursor(screen, target)) {
                 hidden = "cursor";
             } else {
                 hidden = null;
@@ -190,7 +190,7 @@ public final class HoverSlotTool implements Tool {
             read.addProperty("slot", slot);
             read.add("item", Windows.held(stack));
             read.add("cursor", Windows.held(carried));
-            read.add("tooltip", stack.isEmpty() ? JsonNull.INSTANCE : tooltip(Windows.tooltip(screen, stack)));
+            read.add("tooltip", stack.isEmpty() ? JsonNull.INSTANCE : tooltip(Windows.tooltip(screen, target)));
             read.addProperty("hidden", hidden);
             return read;
         }

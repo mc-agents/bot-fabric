@@ -34,11 +34,14 @@
     "ClientPacketListenerAccessor",
     "MinecraftAccessor",
     "MinecraftMixin",
+    "MouseHandlerAccessor",
     "RecipeToastMixin",
     "ScreenInvoker",
     "SignEditScreenAccessor",
+    "SlotWidgetAccessor",
     "StatsCounterAccessor",
-    "ToastManagerMixin"
+    "ToastManagerMixin",
+    "TooltipAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

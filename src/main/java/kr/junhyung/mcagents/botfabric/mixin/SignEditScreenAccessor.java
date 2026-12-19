@@ -6,21 +6,19 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
- * What a sign being edited currently says, and which of its lines has the cursor.
+ * What a sign being edited currently says.
  *
- * <p>The sign editor is the one screen with text on it that is not a widget: the four lines live in
- * a private array and the caret in a private int, and nothing on Screen exposes either. Without
- * these, typing into a sign could be done but not reported, and clearing a line would mean sending
- * backspaces until they stopped having an effect.
+ * <p>The four lines are kept in a private array that nothing on Screen exposes. Since 26.4 each line
+ * is an edit box of its own and the cursor is in the focused one, so which line has it is read off
+ * the screen's focus rather than from here. Without the array, typing into a sign could be done but
+ * not reported, and clearing a line would mean sending backspaces until they stopped having an
+ * effect.
  */
 @Mixin(AbstractSignEditScreen.class)
 public interface SignEditScreenAccessor {
 
     @Accessor("messages")
     String[] mcagents$messages();
-
-    @Accessor("line")
-    int mcagents$line();
 
     /** Which face is being written, which depends on the side the sign was clicked from. */
     @Accessor("slot")

@@ -36,7 +36,7 @@ public record Readings(String raw, String readable, String shown) {
      */
     public static Readings of(Component component) {
         List<Leaf> leaves = new ArrayList<>();
-        component.visit((style, text) -> {
+        component.visitWithoutResult((style, text) -> {
             leaves.add(new Leaf(text, Segments.fontOf(style)));
             return Optional.empty();
         }, Style.EMPTY);

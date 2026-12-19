@@ -64,7 +64,13 @@ public final class OpenInventoryTool extends ActionTool {
             return "Opened the inventory. " + LAYOUT;
         }
 
-        Mc.setScreen(new InventoryScreen(player));
+        /*
+        Built here rather than by opening the survival screen: since 26.4 InventoryScreen becomes the
+        creative one on its first tick rather than as it opens, and Minecraft, handling E, builds this one
+        straight away with these arguments.
+        */
+        Mc.setScreen(new CreativeModeInventoryScreen(player, player.connection.enabledFeatures(),
+                Mc.client().options.operatorItemsTab().get()));
 
         if (!(Mc.screen() instanceof CreativeModeInventoryScreen creative)) {
             throw ToolException.refused("NO_CREATIVE_INVENTORY", "the bot is in creative but "

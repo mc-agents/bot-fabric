@@ -2,6 +2,7 @@ package kr.junhyung.mcagents.botfabric.tools;
 
 import com.mojang.blaze3d.platform.Window;
 import kr.junhyung.mcagents.botfabric.Mc;
+import kr.junhyung.mcagents.botfabric.mixin.MouseHandlerAccessor;
 import kr.junhyung.mcagents.botfabric.tool.ToolException;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -56,10 +57,11 @@ final class Mouse {
     static void moveTo(int x, int y) {
         Window window = Mc.client().getWindow();
         MouseHandler handler = Mc.client().mouseHandler;
+        MouseHandlerAccessor at = (MouseHandlerAccessor) handler;
         double pixelX = (x + 0.5) * window.getScreenWidth() / window.getGuiScaledWidth();
         double pixelY = (y + 0.5) * window.getScreenHeight() / window.getGuiScaledHeight();
 
-        handler.onMove(window.handle(), pixelX, pixelY, pixelX - handler.xpos(), pixelY - handler.ypos());
+        handler.onMove(window.handle(), pixelX, pixelY, pixelX - at.mcagents$xpos(), pixelY - at.mcagents$ypos());
     }
 
     static void press(int button) {

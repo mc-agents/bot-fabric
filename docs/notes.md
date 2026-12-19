@@ -101,6 +101,12 @@ in that state: the mod logs that it will dial once the client has loaded, and it
 Mesa's EGL on the same llvmpipe has the config, so the image sets `SDL_VIDEO_FORCE_EGL=1` and
 installs `libegl1` and `libegl-mesa0`.
 
+26.4 names Mojang's own builds of the same release, `3.4.3-mojang`, and Maven Central has no such
+version. Mojang's `natives-linux` jars for nine of the ten hold LWJGL's 3.4.3 libraries byte for
+byte; FreeType is the one that differs, built at 2.15.0 under `3.4.3-mojang-2.15.0` as it already
+was on 26.3. So `fetch-minecraft.py` drops the `-mojang` suffix and takes LWJGL's own 3.4.3
+`natives-linux-arm64`, FreeType included. Not yet measured on an arm64 machine.
+
 `com.mojang:jtracy` is the exception and does not matter: it is a profiler the client loads
 lazily, so the x86_64 jar stays on the classpath and never loads.
 

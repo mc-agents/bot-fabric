@@ -6,8 +6,14 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import kr.junhyung.mcagents.botfabric.Mc;
 import kr.junhyung.mcagents.botfabric.mixin.AbstractContainerScreenInvoker;
+import kr.junhyung.mcagents.botfabric.mixin.SlotWidgetAccessor;
+import kr.junhyung.mcagents.botfabric.mixin.TooltipAccessor;
 import kr.junhyung.mcagents.botfabric.text.Segments;
 import kr.junhyung.mcagents.botfabric.tool.ToolException;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.component.DataComponents;
@@ -19,6 +25,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -52,8 +59,26 @@ final class Windows {
      * it.
      */
     static void click(AbstractContainerScreen<?> screen, int slot, int button, ContainerInput input) {
-        Slot target = slot >= 0 ? screen.getMenu().getSlot(slot) : null;
+        SlotWidget target = slot >= 0 ? widget(screen, screen.getMenu().getSlot(slot)) : null;
         ((AbstractContainerScreenInvoker) screen).mcagents$slotClicked(target, slot, button, input);
+    }
+
+    /**
+     * The widget the screen draws a slot as, or null for a slot it has none for.
+     *
+     * <p>Since 26.4 a click, a hover, a tooltip and a bundle's scroll all belong to the widget rather
+     * than the screen, and a click handed no widget is a click outside the window as far as the
+     * creative inventory is concerned.
+     */
+    static SlotWidget widget(AbstractContainerScreen<?> screen, Slot slot) {
+        for (SlotGroup group : ((AbstractContainerScreenInvoker) screen).mcagents$slotGroups()) {
+            for (SlotWidget widget : group.children()) {
+                if (widget.slot() == slot) {
+                    return widget;
+                }
+            }
+        }
+        return null;
     }
 
     /** Where the screen's own origin sits, which a slot's x and y are relative to. */
@@ -67,17 +92,41 @@ final class Windows {
 
     /** The slot the last frame found under the cursor, or null. */
     static Slot hovered(AbstractContainerScreen<?> screen) {
-        return ((AbstractContainerScreenInvoker) screen).mcagents$hoveredSlot();
+        for (SlotGroup group : ((AbstractContainerScreenInvoker) screen).mcagents$slotGroups()) {
+            SlotWidget hovered = group.getHoveredSlot();
+            if (hovered != null) {
+                return hovered.slot();
+            }
+        }
+        return null;
     }
 
-    /** The tooltip the screen builds for a stack in one of its slots, line by line. */
-    static List<Component> tooltip(AbstractContainerScreen<?> screen, ItemStack stack) {
-        return ((AbstractContainerScreenInvoker) screen).mcagents$tooltipFor(stack);
+    /**
+     * The tooltip the screen builds for the stack in one of its slots, line by line. A slot the
+     * screen draws no widget for gets the plain item tooltip, which is what a widget's default is.
+     */
+    static List<Component> tooltip(AbstractContainerScreen<?> screen, Slot slot) {
+        SlotWidget widget = widget(screen, slot);
+        if (widget == null) {
+            return Screen.getTooltipFromItem(Mc.client(), slot.getItem());
+        }
+        Tooltip tooltip = ((SlotWidgetAccessor) widget).mcagents$tooltipProvider().forSlot(slot);
+        if (tooltip == null) {
+            return List.of();
+        }
+        TooltipAccessor lines = (TooltipAccessor) tooltip;
+        List<Component> all = new ArrayList<>();
+        if (lines.mcagents$title() != null) {
+            all.add(lines.mcagents$title());
+        }
+        all.addAll(lines.mcagents$messages());
+        return all;
     }
 
-    /** Whether the screen still draws a stack's tooltip while the cursor holds something. */
-    static boolean tooltipWithCursor(AbstractContainerScreen<?> screen, ItemStack stack) {
-        return ((AbstractContainerScreenInvoker) screen).mcagents$showTooltipWithItemInHand(stack);
+    /** Whether the screen still draws a slot's tooltip while the cursor holds something. */
+    static boolean tooltipWithCursor(AbstractContainerScreen<?> screen, Slot slot) {
+        SlotWidget widget = widget(screen, slot);
+        return widget != null && ((SlotWidgetAccessor) widget).mcagents$showTooltipWithItemInHand();
     }
 
     /**

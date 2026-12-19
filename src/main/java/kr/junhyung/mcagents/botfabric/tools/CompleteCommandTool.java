@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import kr.junhyung.mcagents.botfabric.Mc;
@@ -13,7 +12,6 @@ import kr.junhyung.mcagents.botfabric.tool.CatalogHashes;
 import kr.junhyung.mcagents.botfabric.tool.Tool;
 import kr.junhyung.mcagents.botfabric.tool.ToolError;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -56,9 +54,9 @@ public final class CompleteCommandTool implements Tool {
         Mc.immediate(call, () -> {
             ClientPacketListener connection = Mc.requireConnection();
             String command = text.startsWith("/") ? text.substring(1) : text;
-            ParseResults<ClientSuggestionProvider> parsed = connection.getCommands()
-                    .parse(command, connection.getSuggestionsProvider());
-            CompletableFuture<Suggestions> asked = connection.getCommands().getCompletionSuggestions(parsed);
+            CompletableFuture<Suggestions> asked = connection.commandSuggestions()
+                    .parse(command, connection.getSuggestionsProvider())
+                    .computeSuggestions();
 
             asked.orTimeout(wait, TimeUnit.MILLISECONDS).whenComplete((suggestions, thrown) -> {
                 if (thrown instanceof TimeoutException) {

@@ -5,7 +5,7 @@ The client jar is not in the image on purpose: it is Mojang's to distribute, not
 runs as an init container against a shared volume, or from the entrypoint when the cache it
 finds is empty.
 
-    fetch-minecraft.py --minecraft 26.3 --loader 0.19.5 --cache /mc
+    fetch-minecraft.py --minecraft 26.4 --loader 0.20.1 --cache /mc
 
 Leaves <cache>/versions/<minecraft>/launch.json naming the classpath, the main class and the
 asset index, which is all the entrypoint needs to build a command line.
@@ -114,7 +114,11 @@ def lwjgl_substitute(name, arch):
     if len(parts) != 4 or parts[0] != LWJGL_GROUP or parts[3] != LINUX_CLASSIFIER:
         return None
 
-    return ":".join(parts[:3] + [f"{LINUX_CLASSIFIER}-{arch}"])
+    # Since 26.4 the manifest names Mojang's own builds, 3.4.3-mojang, which Maven Central does not
+    # have. Their Linux natives are LWJGL's 3.4.3 byte for byte, FreeType aside (Mojang builds it at
+    # 2.15.0 as 3.4.3-mojang-2.15.0), so the arm64 natives are LWJGL's release of the same number.
+    version = parts[2].split("-mojang", 1)[0]
+    return ":".join([parts[0], parts[1], version, f"{LINUX_CLASSIFIER}-{arch}"])
 
 
 def maven_path(coordinate):

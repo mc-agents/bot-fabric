@@ -289,11 +289,11 @@ public final class TypeTextTool extends ActionTool {
         int refused = 0;
 
         for (int at = 0; at < lines.length; at++) {
-            moveTo(sign, editor, first + at, messages.length);
+            moveTo(sign, first + at, messages.length);
 
             if (replace) {
                 for (int left = messages[first + at].length(); left > 0; left--) {
-                    sign.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 0, 0));
+                    sign.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 0, 0, false));
                 }
             }
             refused += type(sign, lines[at], false, "line " + (first + at + 1));
@@ -328,15 +328,33 @@ public final class TypeTextTool extends ActionTool {
                 + lines + ", and \"" + wanted + "\" is not one of them");
     }
 
-    /** Down wraps around, so any line is at most three presses away from any other. */
-    private static void moveTo(AbstractSignEditScreen sign, SignEditScreenAccessor editor, int line, int lines) {
-        for (int step = 0; step < lines && editor.mcagents$line() != line; step++) {
-            sign.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0));
+    /**
+     * Enter moves to the next line and wraps around, so any line is at most three presses away from
+     * any other. Down did until 26.4 made each line an edit box: it moves focus between widgets now,
+     * and from the last line on to the Done button.
+     */
+    private static void moveTo(AbstractSignEditScreen sign, int line, int lines) {
+        for (int step = 0; step < lines && lineWithCursor(sign) != line; step++) {
+            sign.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
         }
-        if (editor.mcagents$line() != line) {
+        if (lineWithCursor(sign) != line) {
             throw ToolException.refused("SIGN_LINE_STUCK",
                     "the sign editor would not move the cursor to line " + (line + 1));
         }
+    }
+
+    /** The line whose edit box has focus, counting the editor's edit boxes in order, or -1. */
+    private static int lineWithCursor(AbstractSignEditScreen sign) {
+        int line = 0;
+        for (GuiEventListener child : sign.children()) {
+            if (child instanceof EditBox box) {
+                if (box == sign.getFocused()) {
+                    return line;
+                }
+                line++;
+            }
+        }
+        return -1;
     }
 
     private static String render(String[] messages) {
@@ -358,7 +376,7 @@ public final class TypeTextTool extends ActionTool {
                     throw ToolException.refused("FIELD_IS_ONE_LINE",
                             what + " holds one line, and the text asked for more than one");
                 }
-                target.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+                target.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
                 continue;
             }
             if (!target.charTyped(new CharacterEvent(codepoint))) {
