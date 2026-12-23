@@ -5,7 +5,7 @@ The client jar is not in the image on purpose: it is Mojang's to distribute, not
 runs as an init container against a shared volume, or from the entrypoint when the cache it
 finds is empty.
 
-    fetch-minecraft.py --minecraft 26.4 --loader 0.20.1 --cache /mc
+    fetch-minecraft.py --minecraft 26.4.1 --loader 0.20.1 --cache /mc
 
 Leaves <cache>/versions/<minecraft>/launch.json naming the classpath, the main class and the
 asset index, which is all the entrypoint needs to build a command line.
