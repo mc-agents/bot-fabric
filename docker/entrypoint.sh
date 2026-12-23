@@ -45,7 +45,11 @@ BOT_WORK_DIR="${BOT_WORK_DIR:-/data}"
 MC_VERSION="${MC_VERSION:-$BOT_FABRIC_MINECRAFT}"
 LOADER_VERSION="${LOADER_VERSION:-$BOT_FABRIC_LOADER}"
 BOT_SCREEN="${BOT_SCREEN:-1280x720x24}"
-JAVA_OPTS="${JAVA_OPTS:--Xmx1G}"
+# No -Xmx. Left alone the JVM takes a quarter of the container's memory limit, so raising the limit
+# raises the heap with it and an operator's profile, which has a limit but no environment, is
+# enough. The fixed 1G this used to be ran out while a large server resource pack was applied,
+# whatever the limit was. Under the operator's default of 4Gi the quarter is the same 1G.
+JAVA_OPTS="${JAVA_OPTS:-}"
 # Fabric loader opens a Swing window to report a failed mod resolution, which in a container
 # turns a clear error into an UnsatisfiedLinkError on top of it.
 JAVA_OPTS="$JAVA_OPTS -Djava.awt.headless=true"

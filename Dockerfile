@@ -19,6 +19,10 @@ RUN apt-get update \
  && chmod 1777 /tmp/.X11-unix \
  && chown bot:bot /mc /data
 
+# glibc gives each busy thread a malloc arena of its own and hands little of one back. Applying a
+# 55MB resource pack on 18 cores, two arenas instead of the default eight per core peaked 1.2GiB lower.
+ENV MALLOC_ARENA_MAX=2
+
 # EGL rather than GLX. Since 26.3 the client opens its window through SDL and asks for an
 # sRGB-capable framebuffer, and Xvfb's GLX offers no visual with one, so OpenGL failed with
 # "Couldn't find matching GLX visual", Vulkan found no surface, and the client never loaded.

@@ -79,6 +79,12 @@ there is no card, so all of it is system memory, and no client setting moves it 
 4 with no mipmaps, the FAST preset and minimal particles measured the same 1.6 GiB as the defaults
 a fresh client picks. What those settings buy is the work of drawing, not the memory.
 
+**A server resource pack costs far more than the client does.** Joining a server that sends a 55MB
+pack (Minecraft 26.4, `arm64`, 18 cores) held 1.7GiB of live heap and peaked at 9.8GiB for the
+container, most of it outside the heap. The heap is a quarter of the container's memory limit, which is
+the JVM's own default, so one number sets both: a 10Gi limit got in with 3% to spare, and 12Gi is
+what to give such a bot. The `~1.2 GiB` and `1 GiB` rows above are from when the heap was fixed at 1G.
+
 An earlier version of this table said 253-347 MiB. That figure was wrong: five runs across both
 architectures, in and out of a world, put the floor above a gigabyte. It is quoted here because a
 plan was written on the strength of it, and because the operator's memory request still is.
@@ -299,6 +305,7 @@ one tool that is not ready costs itself and nothing else, which is what running
 | `HEALTH_PORT` | `8080` | `/healthz` while the process is up, `/readyz` once it has linked |
 | `BOT_RENDER_DISTANCE` | `8` | chunks, clamped to 2..32. A fresh client picks 16, which a bot has no use for. Simulation distance follows it down only as far as 5, which is the lowest the client takes |
 | `BOT_FRAME_RATE_LIMIT` | `1` | frames a second while idle; a call in flight raises it to 60 |
+| `JAVA_OPTS` | | flags for the client's JVM. Unset, the heap is a quarter of the container's memory limit; `-Xmx` here fixes it instead |
 | `BOT_AUTH` | `offline` | `offline` or `microsoft`; anything else and the entrypoint says so and stops |
 | `BOT_AUTH_REFRESH_TOKEN` | | `microsoft` only, and required: what `login` printed. Never logged |
 
