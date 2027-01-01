@@ -79,11 +79,19 @@ there is no card, so all of it is system memory, and no client setting moves it 
 4 with no mipmaps, the FAST preset and minimal particles measured the same 1.6 GiB as the defaults
 a fresh client picks. What those settings buy is the work of drawing, not the memory.
 
-**A server resource pack costs far more than the client does.** Joining a server that sends a 55MB
-pack (Minecraft 26.4, `arm64`, 18 cores) held 1.7GiB of live heap and peaked at 9.8GiB for the
-container, most of it outside the heap. The heap is a quarter of the container's memory limit, which is
-the JVM's own default, so one number sets both: a 10Gi limit got in with 3% to spare, and 12Gi is
-what to give such a bot. The `~1.2 GiB` and `1 GiB` rows above are from when the heap was fixed at 1G.
+**A server resource pack costs far more than the client does.** Joining a server that sends a 118MiB
+pack with two thousand fonts in it (Minecraft 26.4.1, `arm64`, 18 cores, a 12Gi limit) peaked at 7.9GiB
+for the container, most of it outside the heap. The heap is a quarter of the container's memory
+limit, which is the JVM's own default, so one number sets both. 10Gi is what to give such a bot: it
+joined, left and joined again under that with a peak of 8.2GiB.
+
+It was 9.8GiB before 0.86.0, and the difference is fonts. A pack that draws its interface out of
+glyphs has a font provider per picture, thirty thousand in that one, and the client keeps every
+image decoded, a 20KB lookup table for each, and a 256KB texture for every font whether or not
+anything is drawn with it. The bot keeps the PNG and decodes it for the first glyph drawn, sizes the
+table to the glyphs, and makes the texture when something needs it. What is drawn is the same.
+
+The `~1.2 GiB` and `1 GiB` rows above are from when the heap was fixed at 1G.
 
 An earlier version of this table said 253-347 MiB. That figure was wrong: five runs across both
 architectures, in and out of a world, put the floor above a gigabyte. It is quoted here because a
